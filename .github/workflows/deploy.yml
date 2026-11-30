@@ -1,0 +1,57 @@
+name: Deploy art site to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and add new paintings
+        run: |
+          cd public/images
+          curl -fSL -o gulindas-orig.jpg 'https://cdn.linqapp.com/attachments/partners/4e635ebb-d328-59f6-9d87-be1a13a739ca/22c2f91b-9fab-4ab0-bfd2-12397f3e877f/IMG_4304.jpeg'
+          curl -fSL -o yellow-house-orig.jpg 'https://cdn.linqapp.com/attachments/partners/4e635ebb-d328-59f6-9d87-be1a13a739ca/508bcbf6-5aef-403c-896f-a29581919e1b/33EC9EDB-00D4-49BA-A98A-9C7402A66925.jpeg'
+          convert gulindas-orig.jpg -auto-orient -resize '1800x1800>' -strip -quality 86 gulindas.jpg
+          convert yellow-house-orig.jpg -auto-orient -resize '1800x1800>' -strip -quality 86 yellow-house.jpg
+          rm -f gulindas-orig.jpg yellow-house-orig.jpg
+
+      - name: Add paintings to gallery data
+        run: |
+          python3 - <<'PYEOF'
+          p = 'src/App.jsx'
+          s = open(p).read()
+          if 'gulindas.jpg' not in s:
+              add = '  { id: 37, src: "/art/images/yellow-house.jpg", medium: "", category: "" },\n  { id: 36, src: "/art/images/gulindas.jpg", medium: "", category: "" },\n'
+              s = s.replace('const artworks = [\n', 'const artworks = [\n' + add, 1)
+              open(p, 'w').write(s)
+          PYEOF
+
+      - name: Commit new paintings
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/images/gulindas.jpg public/images/yellow-house.jpg src/App.jsx
+          git commit -m "Add ice cream shop and yellow house paintings"
+          git push
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build site
+        run: |
+          npm ci
+          npm run build
+
+      - name: Deploy to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
