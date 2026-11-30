@@ -5,6 +5,8 @@ const GOOGLE_FONTS = `
 `;
 
 const artworks = [
+  { id: 37, src: "/art/images/yellow-house.jpg", medium: "", category: "" },
+  { id: 36, src: "/art/images/gulindas.jpg", medium: "", category: "" },
   { id: 35, src: "/art/images/cornerbistro.png",                               medium: "", category: "" },
   { id: 1,  src: "/art/images/10ab6ec2-7358-4570-b0e7-99caaeabc9ec_orig.jpg", medium: "", category: "black-and-white" },
   { id: 2,  src: "/art/images/148982fb-7603-4628-a066-20e26db12c9c.jpg",       medium: "", category: "black-and-white" },
