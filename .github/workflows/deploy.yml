@@ -17,8 +17,14 @@ jobs:
           cd public/images
           curl -fSL -o gulindas-orig.jpg 'https://cdn.linqapp.com/attachments/partners/4e635ebb-d328-59f6-9d87-be1a13a739ca/22c2f91b-9fab-4ab0-bfd2-12397f3e877f/IMG_4304.jpeg'
           curl -fSL -o yellow-house-orig.jpg 'https://cdn.linqapp.com/attachments/partners/4e635ebb-d328-59f6-9d87-be1a13a739ca/508bcbf6-5aef-403c-896f-a29581919e1b/33EC9EDB-00D4-49BA-A98A-9C7402A66925.jpeg'
-          convert gulindas-orig.jpg -auto-orient -resize '1800x1800>' -strip -quality 86 gulindas.jpg
-          convert yellow-house-orig.jpg -auto-orient -resize '1800x1800>' -strip -quality 86 yellow-house.jpg
+          pip install --quiet pillow
+          python3 - <<'PYEOF'
+          from PIL import Image
+          for src, dst in [('gulindas-orig.jpg','gulindas.jpg'), ('yellow-house-orig.jpg','yellow-house.jpg')]:
+              im = Image.open(src).convert('RGB')
+              im.thumbnail((1800,1800), Image.LANCZOS)
+              im.save(dst, 'JPEG', quality=86, optimize=True)
+          PYEOF
           rm -f gulindas-orig.jpg yellow-house-orig.jpg
 
       - name: Add paintings to gallery data
