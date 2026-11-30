@@ -47,7 +47,15 @@ const artworks = [
 const GAP = 24; // px — uniform spacing everywhere
 
 export default function Portfolio() {
-  const [cols, setCols]       = useState(3);
+  // mobile (<=700px): 1/2/3 columns, default 2. desktop: 2/3/4, default 3.
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 700px)").matches
+  );
+  const [desktopCols, setDesktopCols] = useState(3);
+  const [mobileCols, setMobileCols]   = useState(2);
+  const cols    = isMobile ? mobileCols : desktopCols;
+  const setCols = isMobile ? setMobileCols : setDesktopCols;
+  const colOptions = isMobile ? [1, 2, 3] : [2, 3, 4];
   const [lightbox, setLightbox] = useState(null);
   const [loaded, setLoaded]   = useState({});
   const [ratios, setRatios]   = useState({}); // id → h/w ratio
@@ -65,6 +73,13 @@ export default function Portfolio() {
       setLightbox(artworks[(idx - 1 + artworks.length) % artworks.length]);
     }
   }, [lightbox]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 700px)");
+    const onChange = (e) => setIsMobile(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     window.addEventListener("keydown", handleKey);
@@ -186,6 +201,11 @@ export default function Portfolio() {
           gap: ${GAP}px;
         }
 
+        @media (max-width: 700px) {
+          .grid-wrap { padding: 8px; gap: 8px; }
+          .grid-col { gap: 8px; }
+        }
+
         /* ── tile ── */
         .tile {
           position: relative;
@@ -298,7 +318,7 @@ export default function Portfolio() {
 
           {/* column switcher */}
           <div className="col-switcher">
-            {[2, 3, 4].map(n => (
+            {colOptions.map(n => (
               <button
                 key={n}
                 className={`col-btn${cols === n ? " active" : ""}`}
@@ -410,3 +430,4 @@ function ColIcon({ n }) {
     </svg>
   );
 }
+
